@@ -1,0 +1,6 @@
+{
+  "buildCommand": null,
+  "outputDirectory": "backend/wwwroot",
+  "cleanUrls": true,
+  "trailingSlash": false
+}

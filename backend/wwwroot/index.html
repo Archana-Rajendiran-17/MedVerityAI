@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="MedVerity AI - Evidence-grounded medical document analysis powered by RAG and LLM. Upload prescriptions, lab reports, scan reports, and discharge summaries for patient-friendly explanations.">
+    <meta name="keywords"
+        content="medical AI, document analysis, prescription reader, lab report explanation, healthcare AI">
+    <title>MedVerity AI — Medical Document Intelligence</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="logo-icon">🏥</div>
+                <div class="logo-text">
+                    <h1>MedVerity AI</h1>
+                    <p>Medical Document Intelligence</p>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge badge-safety" id="backendStatusBadge">🟢 Connecting...</span>
+                <span class="badge badge-safety">🛡️ Safety Layer</span>
+                <span class="badge badge-rag">🔗 RAG Pipeline</span>
+                <span class="badge badge-ai">🤖 LLM Powered</span>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-grid">
+            <!-- Left Panel: Upload & Controls -->
+            <aside>
+                <!-- Upload Card -->
+                <div class="glass-card" id="uploadCard">
+                    <div class="card-header">
+                        <div class="card-header-icon upload">📤</div>
+                        <div>
+                            <h2>Upload Documents</h2>
+                            <p>Upload prescriptions, lab reports, or summaries</p>
+                        </div>
+                    </div>
+
+                    <div class="upload-zone" id="uploadZone" tabindex="0" role="button"
+                        aria-label="Upload medical documents">
+                        <div class="upload-zone-content">
+                            <span class="upload-icon">📁</span>
+                            <h3>Drop files here or click to browse</h3>
+                            <p>Support for multiple files simultaneously</p>
+                            <div class="file-types">
+                                <span class="file-type-tag">.pdf</span>
+                                <span class="file-type-tag">.jpg</span>
+                                <span class="file-type-tag">.png</span>
+                                <span class="file-type-tag">.txt</span>
+                                <span class="file-type-tag">.docx</span>
+                            </div>
+                        </div>
+                        <input type="file" id="fileInput" hidden multiple
+                            accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.gif,.webp,.pdf,.txt,.doc,.docx">
+                    </div>
+
+                    <!-- Multiple Files Queue -->
+                    <div class="file-queue-container" id="fileQueueContainer" style="display: none;">
+                        <div class="file-queue-header">
+                            <span>Selected Documents (<strong id="queueCount">0</strong>)</span>
+                            <button type="button" class="btn-link" id="clearQueueBtn">Clear All</button>
+                        </div>
+                        <div class="file-queue-list" id="fileQueueList"></div>
+                    </div>
+
+                    <!-- Demo Sample Button -->
+                    <button type="button" class="btn btn-outline" id="loadDemoBtn">
+                        ✨ Load Sample Lab Report & Prescription
+                    </button>
+
+                    <!-- Language Selection -->
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="form-label" for="languageSelect">🌐 Preferred Language</label>
+                        <select class="form-select" id="languageSelect">
+                            <option value="English">English</option>
+                            <option value="Tamil">தமிழ் (Tamil)</option>
+                            <option value="Hindi">हिन्दी (Hindi)</option>
+                            <option value="Telugu">తెలుగు (Telugu)</option>
+                            <option value="Kannada">ಕನ್ನಡ (Kannada)</option>
+                            <option value="Malayalam">മലയാളം (Malayalam)</option>
+                            <option value="Bengali">বাংলা (Bengali)</option>
+                            <option value="Marathi">मराठी (Marathi)</option>
+                            <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+                            <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+                            <option value="Odia">ଓଡ଼ିଆ (Odia)</option>
+                            <option value="Urdu">اردو (Urdu)</option>
+                            <option value="Assamese">অসমীয়া (Assamese)</option>
+                        </select>
+                    </div>
+
+                    <!-- Optional Query -->
+                    <div class="form-group">
+                        <label class="form-label" for="queryInput">💬 Specific Question (Optional)</label>
+                        <textarea class="form-textarea" id="queryInput"
+                            placeholder="e.g., What do my blood sugar and cholesterol levels mean?"></textarea>
+                    </div>
+
+                    <!-- Analyze Button -->
+                    <button class="btn btn-primary" id="analyzeBtn" disabled>
+                        <span id="analyzeBtnText">🔬 Analyze Document(s)</span>
+                        <div class="spinner" id="analyzeSpinner"></div>
+                    </button>
+
+                    <!-- Progress -->
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                        <div class="progress-stages">
+                            <div class="stage" id="stage1">
+                                <span class="stage-icon">⏳</span>
+                                <span>Document Processing & OCR</span>
+                            </div>
+                            <div class="stage" id="stage2">
+                                <span class="stage-icon">⏳</span>
+                                <span>RAG Semantic Search</span>
+                            </div>
+                            <div class="stage" id="stage3">
+                                <span class="stage-icon">⏳</span>
+                                <span>Risk Detection & Safety</span>
+                            </div>
+                            <div class="stage" id="stage4">
+                                <span class="stage-icon">⏳</span>
+                                <span>LLM Explanation Generation</span>
+                            </div>
+                            <div class="stage" id="stage5">
+                                <span class="stage-icon">⏳</span>
+                                <span>Citation & Summary</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Panel: Results -->
+            <section>
+                <!-- Empty State -->
+                <div class="glass-card" id="emptyState">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔬</div>
+                        <h3>Upload Medical Document(s)</h3>
+                        <p>Upload single or multiple reports (prescriptions, blood tests, scan reports, discharge summaries) to unlock comparative insights, visual graphs, doctor summaries, safety alerts, and multilingual explanations.</p>
+                        <div class="features-pill-row">
+                            <span class="feature-tag">📄 Multi-Doc Upload</span>
+                            <span class="feature-tag">🥗 Diet & Food Guide</span>
+                            <span class="feature-tag">📊 Report Comparison</span>
+                            <span class="feature-tag">📈 Lab Result Charts</span>
+                            <span class="feature-tag">🩺 Doctor Summary</span>
+                            <span class="feature-tag">💊 Medicine Info</span>
+                            <span class="feature-tag">🔍 Term Explainer</span>
+                            <span class="feature-tag">🚨 Safety Alerts</span>
+                            <span class="feature-tag">📥 Downloadable PDF</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results (hidden initially) -->
+                <div class="results-section" id="resultsSection">
+                    <!-- Top Action Bar & Switcher -->
+                    <div class="results-action-bar">
+                        <div class="doc-switcher-box" id="docSwitcherBox" style="display: none;">
+                            <span class="switcher-title">📁 Documents:</span>
+                            <div class="doc-switcher-pills" id="docSwitcherPills"></div>
+                        </div>
+                        <div class="quick-action-buttons">
+                            <button class="btn btn-secondary btn-sm" id="openTermModalBtn">
+                                🔍 Medical Term Explainer
+                            </button>
+                            <button class="btn btn-export btn-sm" id="downloadReportBtn">
+                                📥 Download PDF Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Critical Alert Banner -->
+                    <div class="critical-alert-banner" id="criticalAlertBanner" style="display: none;"></div>
+
+                    <!-- Document Meta -->
+                    <div class="doc-meta" id="docMeta">
+                        <div class="meta-item">
+                            <div class="meta-value" id="metaDocType">—</div>
+                            <div class="meta-label">Document Type</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value" id="metaMedCount">—</div>
+                            <div class="meta-label">Medications</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value" id="metaLabCount">—</div>
+                            <div class="meta-label">Lab Tests</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-value" id="metaCitations">—</div>
+                            <div class="meta-label">Citations</div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs Container -->
+                    <div class="glass-card">
+                        <div class="tabs" role="tablist">
+                            <button class="tab active" data-tab="explanation" role="tab" aria-selected="true">
+                                📖 Explanation
+                            </button>
+                            <button class="tab" data-tab="voice" role="tab" aria-selected="false">
+                                🎙️ Voice Assistant
+                            </button>
+                            <button class="tab" data-tab="diet" role="tab" aria-selected="false">
+                                🥗 Diet & Food Plan
+                            </button>
+                            <button class="tab" data-tab="comparison" role="tab" aria-selected="false">
+                                📊 Comparison
+                            </button>
+                            <button class="tab" data-tab="charts" role="tab" aria-selected="false">
+                                📈 Lab Charts
+                            </button>
+                            <button class="tab" data-tab="doctorsummary" role="tab" aria-selected="false">
+                                🩺 Doctor Summary
+                            </button>
+                            <button class="tab" data-tab="medicines" role="tab" aria-selected="false">
+                                💊 Medicine Info
+                            </button>
+                            <button class="tab" data-tab="safety" role="tab" aria-selected="false">
+                                🚨 Safety Alerts
+                            </button>
+                            <button class="tab" data-tab="extracted" role="tab" aria-selected="false">
+                                🔍 Extracted Data
+                            </button>
+                            <button class="tab" data-tab="citations" role="tab" aria-selected="false">
+                                📚 Citations
+                            </button>
+                        </div>
+
+                        <!-- 1. Explanation Tab -->
+                        <div class="tab-content active" id="tab-explanation">
+                            <div class="term-tip-banner">
+                                💡 <em>Tip: Medical terms highlighted with badges can be clicked for instant, jargon-free explanations.</em>
+                            </div>
+                            <div class="explanation-content" id="explanationText"></div>
+                        </div>
+
+                        <!-- 2. Voice Assistant & Multilingual Voice Support Tab -->
+                        <div class="tab-content" id="tab-voice">
+                            <div id="voiceContent"></div>
+                        </div>
+
+                        <!-- Diet & Food Routine Guide Tab -->
+                        <div class="tab-content" id="tab-diet">
+                            <div id="dietContent"></div>
+                        </div>
+
+                        <!-- 2. Medical Report Comparison Tab -->
+                        <div class="tab-content" id="tab-comparison">
+                            <div id="comparisonContent"></div>
+                        </div>
+
+                        <!-- 3. Lab Result Charts Tab -->
+                        <div class="tab-content" id="tab-charts">
+                            <div id="chartsContent"></div>
+                        </div>
+
+                        <!-- 4. Doctor Visit Summary Tab -->
+                        <div class="tab-content" id="tab-doctorsummary">
+                            <div id="doctorSummaryContent"></div>
+                        </div>
+
+                        <!-- 5. Medicine Information Tab -->
+                        <div class="tab-content" id="tab-medicines">
+                            <div id="medicinesContent"></div>
+                        </div>
+
+                        <!-- 6. Safety & Alerts Tab -->
+                        <div class="tab-content" id="tab-safety">
+                            <div id="safetyData"></div>
+                        </div>
+
+                        <!-- 7. Extracted Data Tab -->
+                        <div class="tab-content" id="tab-extracted">
+                            <div id="extractedData"></div>
+                        </div>
+
+                        <!-- 8. Citations Tab -->
+                        <div class="tab-content" id="tab-citations">
+                            <div id="citationsData"></div>
+                        </div>
+                    </div>
+
+                    <!-- Follow-up Questions -->
+                    <div class="glass-card qa-section">
+                        <div class="card-header">
+                            <div class="card-header-icon question">❓</div>
+                            <div>
+                                <h2>Ask a Follow-up Question</h2>
+                                <p>Ask anything about your medical documents or treatments</p>
+                            </div>
+                        </div>
+
+                        <div class="qa-input-group">
+                            <input type="text" class="form-input" id="questionInput"
+                                placeholder="e.g., What diet should I follow for my high blood sugar?">
+                            <button class="btn btn-secondary btn-icon" id="qaMicBtn" type="button" title="Speak Question in your language">
+                                🎙️
+                            </button>
+                            <button class="btn btn-primary" id="askBtn" style="width: auto;">
+                                <span id="askBtnText">Ask</span>
+                                <div class="spinner" id="askSpinner"></div>
+                            </button>
+                        </div>
+
+                        <div class="qa-answer" id="qaAnswer">
+                            <div class="qa-answer-text" id="qaAnswerText"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Term Explainer Modal -->
+                <div class="modal-overlay" id="termModal" style="display: none;">
+                    <div class="modal-card">
+                        <div class="modal-header">
+                            <div class="modal-title">
+                                <span class="modal-icon">🔍</span>
+                                <div>
+                                    <h3 id="modalTermTitle">Medical Term Explainer</h3>
+                                    <p>Simple, patient-friendly medical explanations</p>
+                                </div>
+                            </div>
+                            <button class="modal-close" id="closeTermModalBtn">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="term-search-box">
+                                <input type="text" id="termSearchInput" class="form-input" placeholder="Type any medical term (e.g. HbA1c, eGFR, Platelets, Creatinine)...">
+                                <button class="btn btn-primary btn-sm" id="termSearchBtn">Explain</button>
+                            </div>
+                            <div class="quick-terms-row" id="quickTermsRow">
+                                <span>Common terms:</span>
+                                <button class="chip-term" data-term="HbA1c">HbA1c</button>
+                                <button class="chip-term" data-term="eGFR">eGFR</button>
+                                <button class="chip-term" data-term="Fasting Blood Sugar">Fasting Sugar</button>
+                                <button class="chip-term" data-term="Total Cholesterol">Cholesterol</button>
+                                <button class="chip-term" data-term="Platelet Count">Platelets</button>
+                                <button class="chip-term" data-term="Serum Creatinine">Creatinine</button>
+                            </div>
+                            <div class="term-result-card" id="termResultCard">
+                                <h4 id="termResultTitle">Select or search a medical term</h4>
+                                <p id="termResultBody">Click any term above or type a word to see its simple explanation in plain language.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <div class="disclaimer">
+                <strong>⚕️ Medical Disclaimer:</strong> MedVerity AI provides informational explanations only.
+                It is NOT a substitute for professional medical advice, diagnosis, or treatment.
+                Always consult your healthcare provider for medical decisions.
+            </div>
+            <p style="margin-top: 12px; font-size: 12px;">
+                © 2026 MedVerity AI — Evidence-Grounded Medical Intelligence
+            </p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,9 @@
+backend/bin/
+backend/obj/
+backend/tessdata/
+*.user
+*.suo
+.vs/
+.vscode/
+.env
+.env.*
